@@ -1,8 +1,8 @@
 # Packages and vouchers
 
-Module: **Bandofy**. Sidebar: top-level **Hotspot Voucher Batch**; **Packages & Vouchers → Hotspot Package, Hotspot Voucher, Hotspot Staff Voucher**.
+Module: **OrionLink**. Sidebar: top-level **Hotspot Voucher Batch**; **Packages & Vouchers → Hotspot Package, Hotspot Voucher, Hotspot Staff Voucher**.
 
-All of these doctypes are System Manager only in Desk. None is submittable.
+In Desk only a System Manager can change these doctypes; vendors read their own and make changes on their web pages. None is submittable.
 
 ## Hotspot Package
 
@@ -12,9 +12,9 @@ Named by **Package Name** (unique, so it can't be renamed in the mobile app).
 | --- | --- |
 | Package Type | `Unlimited` or `Bundle`. The portal groups them as *Bila Kikomo* and *Vifurushi vya Data*. |
 | Price, Duration (Minutes) | Required. |
-| Download / Upload Bandwidth (Kbps) | Defaults 3072 / 1024. 0 means no cap. Applied only on sites with **Enforce Package Bandwidth** on. |
+| Download / Upload Bandwidth (Kbps) | Defaults 3072 / 1024. 0 means no cap. Applied on Omada and MikroTik sites with **Enforce Package Bandwidth** on. |
 
-`after_install` creates six default packages (`bandofy/install.py`), sized so a 40 Mbps line serves about 25–35 customers:
+`after_install` creates six default packages (`orionlink/install.py`), sized so a 40 Mbps line serves about 25–35 customers:
 
 | Package | Price (TZS) | Duration | Down / Up Kbps |
 | --- | --- | --- | --- |
@@ -39,18 +39,18 @@ Named `HVB-YY.MM.-#####`. Fields: Site, Package, Quantity, optional code Prefix,
 
 ## Hotspot Voucher
 
-Named by its code: 6 random digits, easy to key in on a phone. Fields: Status (`Unused`, `Used`, `Expired`, `Blocked`), Site, Batch, Package, Price, Duration, Generated On, Expires On, and, once used, Used On, Used By (Client MAC), Redeemed At AP MAC and Transaction.
+Named by its code: 8 random digits: easy to key in on a phone, and too many to guess. Fields: Status (`Unused`, `Used`, `Expired`, `Blocked`), Site, Batch, Package, Price, Duration, Generated On, Expires On, and, once used, Used On, Used By (Client MAC), Redeemed At AP MAC and Transaction.
 
 **Mark Sold** (Vouchers tab, or `set_voucher_status` with `Used`) records a voucher sold outside the captive portal, for example internet sold through the ISP router. It creates the same Paid Hotspot Transaction (`VOUCHER:<code>`, Client MAC `Manual Sale`) a portal redemption does, at the voucher's price, so the sale appears in the Hotspot Sales Report and dashboards. Like any Used voucher, it can't be changed back.
 
 - Before redemption, **Expires On** is the last date the code can be redeemed. When a voucher is redeemed, it is recalculated to *Used On + Duration*.
-- Redemption (`bandofy.api.redeem_voucher`) creates a Paid Hotspot Transaction with phone number `Voucher` and reference `VOUCHER:<code>`, then authorizes the device.
+- Redemption (`orionlink.api.redeem_voucher`) creates a Paid Hotspot Transaction with phone number `Voucher` and reference `VOUCHER:<code>`, then authorizes the device.
 - A Used voucher is a record of access already given, so the mobile app can't make it redeemable again.
 - Print format **Hotspot Voucher Card** prints a single voucher.
 
 ## Hotspot Staff Voucher
 
-Free, reusable access codes for staff. Named by an 8-digit code (a different length from customer vouchers, so they can't collide), or a code you type.
+Free, reusable access codes for staff. Named by an 8-digit code, or a code you type. A code already used by a customer voucher is refused.
 
 | Field | Notes |
 | --- | --- |

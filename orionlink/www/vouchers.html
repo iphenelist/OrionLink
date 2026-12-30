@@ -1,0 +1,99 @@
+{% extends "orionlink/templates/manager/base.html" %}
+{% import "orionlink/templates/manager/macros.html" as ui with context %}
+{% block content %}{% autoescape true %}
+<div class="grid k3">
+	<section class="card"><p class="stat-label">Ready to sell</p><p class="stat">{{ unused }}</p></section>
+	<section class="card"><p class="stat-label">Used</p><p class="stat">{{ used }}</p></section>
+	<section class="card"><p class="stat-label">Made in total</p><p class="stat">{{ total }}</p></section>
+</div>
+<section class="card panel flush">
+	<div class="card-head">
+		<h2>Voucher batches</h2>
+		<button type="button" class="btn" data-open="new-batch">{{ ui.icon("plus") }}Make vouchers</button>
+	</div>
+	{% if batches %}
+	<table class="cards">
+		<thead><tr><th>Made on</th><th>Package</th><th class="right">Made</th><th class="right">Used</th><th class="right">Left</th><th></th></tr></thead>
+		<tbody>
+			{% for batch in batches %}
+			<tr>
+				<td data-label="Made on">{{ ui.when(batch.creation, "d MMM yyyy, HH:mm") }}</td>
+				<td data-label="Package">{{ batch.package_name or "" }}</td>
+				<td data-label="Made" class="right num">{{ batch.quantity }}</td>
+				<td data-label="Used" class="right num">{{ batch.used }}</td>
+				<td data-label="Left" class="right num">{{ batch.unused }}</td>
+				<td class="span"><div class="actions end">
+					<button type="button" class="btn quiet small" data-batch="{{ batch.name }}">See codes</button>
+					<a class="btn quiet small" href="/api/method/orionlink.mobile_api.download_voucher_batch_pdf?batch={{ batch.name | urlencode }}">{{ ui.icon("download") }}Print cards</a>
+				</div></td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+	{% else %}<p class="empty">No vouchers yet. Make some to sell for cash.</p>{% endif %}
+</section>
+{% endautoescape %}{% endblock %}
+
+{% block dialogs %}{% autoescape true %}
+<dialog id="new-batch" aria-labelledby="new-batch-title">
+	<div class="dialog-head">
+		<h2 id="new-batch-title">Make vouchers</h2>
+		<button type="button" class="icon-btn" data-close aria-label="Close">{{ ui.icon("close") }}</button>
+	</div>
+	<form data-api="orionlink.api.create_voucher_batch" data-done="Vouchers are ready.">
+		<label class="field"><span>Package</span><select name="package_name" required>
+			{% for pack in packages %}<option value="{{ pack.name }}">{{ pack.name }}: {{ ui.tzs(pack.price) }}, {{ pack.duration }}</option>{% endfor %}
+		</select></label>
+		<label class="field"><span>How many</span><input name="quantity" type="number" inputmode="numeric" min="1" max="500" value="20" required><small>Up to 500 at a time</small></label>
+		<p class="form-error" role="alert"></p>
+		<button type="submit" class="btn block">Make vouchers</button>
+	</form>
+</dialog>
+<dialog id="codes" aria-labelledby="codes-title">
+	<div class="dialog-head">
+		<h2 id="codes-title">Voucher codes</h2>
+		<button type="button" class="icon-btn" data-close aria-label="Close">{{ ui.icon("close") }}</button>
+	</div>
+	<p class="muted" id="codes-note" style="margin-bottom: 12px"></p>
+	<div class="voucher-list" id="codes-list"></div>
+</dialog>
+{% endautoescape %}{% endblock %}
+
+{% block scripts %}{% autoescape true %}
+<script>
+(function () {
+	const { $, $$, call, toast, busy } = window.Orion;
+	const site = window.ORION.site;
+	const make = (tag, text, className) => Object.assign(document.createElement(tag), { textContent: text || "", className: className || "" });
+
+	function row(voucher) {
+		const el = make("div");
+		const info = make("div");
+		info.append(make("span", voucher.voucher_code, "code"), make("small", voucher.status + (voucher.used_on ? " " + voucher.used_on.slice(0, 10) : "")));
+		el.append(info);
+		if (["Unused", "Blocked"].includes(voucher.status)) {
+			const button = make("button", voucher.status === "Blocked" ? "Unblock" : "Block", "btn quiet small");
+			button.type = "button";
+			button.onclick = () => busy(button, async () => {
+				try {
+					const saved = await call("orionlink.api.update_voucher", { site, voucher_code: voucher.voucher_code, status: voucher.status === "Blocked" ? "Unused" : "Blocked" });
+					voucher.status = saved.status;
+					el.replaceWith(row(voucher));
+				} catch (e) { toast(e.message, true); }
+			});
+			el.append(button);
+		}
+		return el;
+	}
+
+	$$("[data-batch]").forEach((button) => (button.onclick = () => busy(button, async () => {
+		try {
+			const vouchers = await call("orionlink.api.get_batch_vouchers", { site, batch: button.dataset.batch });
+			$("#codes-note").textContent = "A blocked voucher can't be used until you unblock it.";
+			$("#codes-list").replaceChildren(...vouchers.map(row));
+			$("#codes").showModal();
+		} catch (e) { toast(e.message, true); }
+	})));
+})();
+</script>
+{% endautoescape %}{% endblock %}

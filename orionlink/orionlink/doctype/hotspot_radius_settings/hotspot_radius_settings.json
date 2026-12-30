@@ -1,0 +1,153 @@
+{
+ "actions": [],
+ "creation": "2026-10-25 09:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "radius_section",
+  "enabled",
+  "server_address",
+  "shared_secret",
+  "allow_mac_relogin",
+  "column_break_radius",
+  "bind_ip",
+  "auth_port",
+  "acct_port",
+  "login_section",
+  "login_url",
+  "login_method",
+  "column_break_login",
+  "username_field",
+  "password_field",
+  "extra_fields",
+  "notes"
+ ],
+ "fields": [
+  {
+   "description": "Yours alone: vendors never see this page. Hotspots with the RADIUS device type, and MikroTik routers, send their logins to this server. Start it with <code>bench execute orionlink.radius_server.start</code> (see docs/radius.md).",
+   "fieldname": "radius_section",
+   "fieldtype": "Section Break",
+   "label": "RADIUS Server"
+  },
+  {
+   "default": "0",
+   "description": "While off, hotspots with the RADIUS device type can't log anyone in. MikroTik has its own switch in Hotspot MikroTik Settings.",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "description": "The public IP or hostname of the server above, shown to vendors as the RADIUS server. Blank: the address of this website, which is wrong behind a proxy such as Cloudflare.",
+   "fieldname": "server_address",
+   "fieldtype": "Data",
+   "label": "Server Address"
+  },
+  {
+   "description": "Optional. Every hotspot has its own secret, chosen by the NAS Identifier it sends. Set this only for devices that can't send one, and use a long random value.",
+   "fieldname": "shared_secret",
+   "fieldtype": "Password",
+   "label": "Shared Secret"
+  },
+  {
+   "default": "1",
+   "description": "Let a device back in by its MAC address while its paid time is still running, without the portal.",
+   "fieldname": "allow_mac_relogin",
+   "fieldtype": "Check",
+   "label": "Allow MAC Re-login"
+  },
+  {
+   "fieldname": "column_break_radius",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0.0.0.0",
+   "fieldname": "bind_ip",
+   "fieldtype": "Data",
+   "label": "Listen IP"
+  },
+  {
+   "default": "1812",
+   "fieldname": "auth_port",
+   "fieldtype": "Int",
+   "label": "Authentication Port"
+  },
+  {
+   "default": "1813",
+   "fieldname": "acct_port",
+   "fieldtype": "Int",
+   "label": "Accounting Port"
+  },
+  {
+   "description": "After a customer pays, the portal sends a one-time username and password to the device's own login page, which then asks the server above. Used when a hotspot has no AP Login URL of its own. Placeholders: {username}, {password}, {user_ip}, {user_mac}, {nas_id}, {nas_ip}, {ap_mac}, {ssid}, {url} (where the customer was going) and {success_url}.",
+   "fieldname": "login_section",
+   "fieldtype": "Section Break",
+   "label": "Device Login Page"
+  },
+  {
+   "default": "http://1.1.1.1:8082/login",
+   "description": "Ruijie controllers: must match <code>web-auth auth-server submit-url</code>.",
+   "fieldname": "login_url",
+   "fieldtype": "Data",
+   "label": "Login Submit URL"
+  },
+  {
+   "default": "POST",
+   "fieldname": "login_method",
+   "fieldtype": "Select",
+   "label": "Login Method",
+   "options": "POST\nGET"
+  },
+  {
+   "fieldname": "column_break_login",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "username",
+   "fieldname": "username_field",
+   "fieldtype": "Data",
+   "label": "Username Field"
+  },
+  {
+   "default": "password",
+   "fieldname": "password_field",
+   "fieldtype": "Data",
+   "label": "Password Field"
+  },
+  {
+   "description": "Optional JSON object of more form fields to send, e.g. {\"userip\": \"{user_ip}\", \"usermac\": \"{user_mac}\"}. Check the names your device expects.",
+   "fieldname": "extra_fields",
+   "fieldtype": "Code",
+   "label": "Extra Fields",
+   "options": "JSON"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-30 19:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "OrionLink",
+ "name": "Hotspot RADIUS Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

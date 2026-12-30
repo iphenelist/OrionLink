@@ -1,0 +1,18 @@
+{% extends "orionlink/templates/manager/base.html" %}
+{% import "orionlink/templates/manager/macros.html" as ui with context %}
+{% block content %}{% autoescape true %}
+<section class="card">
+	<h2>{% if steps_done == steps | length %}Your hotspot is ready{% else %}{{ steps_done }} of {{ steps | length }} steps done{% endif %}</h2>
+	<div class="progress"><i style="width: {{ (steps_done / (steps | length) * 100) | round }}%"></i></div>
+	<ol class="steps">
+		{% for step in steps %}
+		<li class="{{ 'done' if step.done }}">
+			<span class="step-mark">{% if step.done %}{{ ui.icon("check") }}{% else %}{{ loop.index }}{% endif %}</span>
+			<div><b>{{ step.title }}</b><p>{{ "Done" if step.done and step.url else step.text }}</p></div>
+			{% if step.url and not step.done %}<a class="btn small" href="{{ step.url }}">Open</a>{% endif %}
+		</li>
+		{% endfor %}
+	</ol>
+	<p style="margin-top: 20px"><a class="btn quiet" href="/vendor-dashboard">Go to overview</a></p>
+</section>
+{% endautoescape %}{% endblock %}

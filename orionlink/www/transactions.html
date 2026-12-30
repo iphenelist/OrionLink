@@ -1,0 +1,63 @@
+{% extends "orionlink/templates/manager/base.html" %}
+{% import "orionlink/templates/manager/macros.html" as ui with context %}
+{% block content %}{% autoescape true %}
+<div class="grid k3">
+	<section class="card"><p class="stat-label">Sales in {{ frappe.utils.format_date(month, "MMMM") }}</p><p class="stat">{{ ui.tzs(total) }}</p></section>
+	<section class="card"><p class="stat-label">Connections</p><p class="stat">{{ count }}</p><p class="stat-note">Including free trials and staff</p></section>
+	<section class="card">
+		<form method="get"><label class="field" style="margin: 0"><span>Month</span><select name="month" onchange="this.form.submit()">
+			{% for m in months %}<option value="{{ '%04d-%02d' % (m.year, m.month) }}" {% if m.year == month.year and m.month == month.month %}selected{% endif %}>{{ frappe.utils.format_date(m, "MMMM yyyy") }}</option>{% endfor %}
+		</select></label></form>
+	</section>
+</div>
+<section class="card panel flush">
+	<div class="card-head">
+		<input class="search" id="search" type="search" placeholder="Search phone or package" aria-label="Search sales">
+		<button type="button" class="btn quiet" id="export">{{ ui.icon("download") }}Download CSV</button>
+	</div>
+	{% if count > limit %}<p class="muted" style="padding: 0 20px 14px">Showing the latest {{ limit }} of {{ count }}.</p>{% endif %}
+	{% if sales %}
+	<table class="cards" id="sales">
+		<thead><tr><th>Date</th><th>Customer</th><th>Package</th><th>Time bought</th><th>Reference</th><th class="right">Amount (TZS)</th></tr></thead>
+		<tbody>
+			{% for sale in sales %}
+			<tr>
+				<td data-label="Date" class="nowrap">{{ ui.when(sale.creation, "yyyy-MM-dd HH:mm") }}</td>
+				<td data-label="Customer">{% if sale.is_mobile_money %}{{ sale.phone_number or "Unknown" }}{% else %}<span class="pill">{{ sale.phone_number }}</span>{% endif %}</td>
+				<td data-label="Package">{{ sale.package_name or "" }}</td>
+				<td data-label="Time bought">{{ sale.duration }}</td>
+				<td data-label="Reference" class="muted" style="overflow-wrap: anywhere">{{ sale.reference_id or "" }}</td>
+				<td data-label="Amount (TZS)" class="right num">{{ "{:,.0f}".format(sale.amount or 0) }}</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+	{% else %}<p class="empty">No sales in this month.</p>{% endif %}
+</section>
+{% endautoescape %}{% endblock %}
+
+{% block scripts %}{% autoescape true %}
+<script>
+(function () {
+	const { $, $$ } = window.Orion;
+	const rows = $$("#sales tbody tr");
+	$("#search").addEventListener("input", (event) => {
+		const text = event.target.value.trim().toLowerCase();
+		rows.forEach((row) => (row.hidden = !row.textContent.toLowerCase().includes(text)));
+	});
+
+	// A cell that starts with = + - or @ would run as a formula in Excel.
+	const cell = (text) => '"' + (/^[=+\-@\t\r]/.test(text) ? "'" : "") + text.replace(/"/g, '""') + '"';
+	$("#export").addEventListener("click", () => {
+		const lines = [$$("#sales th"), ...rows.filter((row) => !row.hidden).map((row) => [...row.cells])];
+		const csv = lines.map((cells) => cells.map((c, i) => cell(i === 5 ? c.textContent.trim().replace(/,/g, "") : c.textContent.trim())).join(",")).join("\r\n");
+		const link = document.createElement("a");
+		link.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" }));
+		link.download = "orionlink-sales-{{ '%04d-%02d' % (month.year, month.month) }}.csv";
+		link.click();
+		URL.revokeObjectURL(link.href);
+	});
+	if (!rows.length) $("#export").hidden = $("#search").hidden = true;
+})();
+</script>
+{% endautoescape %}{% endblock %}

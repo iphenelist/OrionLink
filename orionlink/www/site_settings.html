@@ -1,0 +1,28 @@
+{% extends "orionlink/templates/manager/base.html" %}
+{% import "orionlink/templates/manager/macros.html" as ui with context %}
+{% block content %}{% autoescape true %}
+<form data-api="orionlink.api.update_site_settings" data-stay data-done="Settings saved.">
+	<div class="grid k2">
+		<section class="card">
+			<div class="card-head"><h2>Your hotspot</h2></div>
+			<label class="field"><span>Hotspot name</span><input name="site_name" required maxlength="32" value="{{ site.site_name or '' }}"><small>Customers see this as the Wi-Fi name</small></label>
+			<label class="field"><span>Phone number</span><input name="phone_number" type="tel" value="{{ site.phone_number or '' }}" placeholder="0712 345 678"><small>Customers can call it, and we send your reminders there</small></label>
+			<label class="field"><span>Welcome message</span><input name="portal_tagline" maxlength="80" value="{{ site.portal_tagline or '' }}" placeholder="Fast, affordable internet"></label>
+		</section>
+		<div class="stack">
+			<section class="card">
+				<div class="card-head"><h2>Payments</h2></div>
+				<label class="switch"><span><b>Mobile money</b><small>Customers pay from their phone and connect at once</small></span><input type="checkbox" role="switch" name="enable_online_payment" {% if site.enable_online_payment %}checked{% endif %}></label>
+				<label class="switch"><span><b>SMS receipts</b><small>Send customers an SMS after they pay</small></span><input type="checkbox" role="switch" name="sms_notifications_enabled" {% if site.sms_notifications_enabled %}checked{% endif %}></label>
+			</section>
+			<section class="card">
+				<div class="card-head"><h2>Free trial</h2></div>
+				<label class="switch"><span><b>Let new customers try it</b><small>Once per device</small></span><input type="checkbox" role="switch" name="enable_free_trial" {% if site.enable_free_trial %}checked{% endif %}></label>
+				<label class="field" style="margin: 8px 0 0"><span>Minutes</span><input name="free_trial_minutes" type="number" inputmode="numeric" min="1" max="1440" value="{{ site.free_trial_minutes or 10 }}"></label>
+			</section>
+		</div>
+	</div>
+	<p class="form-error" role="alert"></p>
+	<button type="submit" class="btn">Save settings</button>
+</form>
+{% endautoescape %}{% endblock %}

@@ -1,0 +1,34 @@
+{%- import "orionlink/templates/manager/macros.html" as ui with context -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% autoescape true %}
+{% include "orionlink/templates/manager/head.html" %}
+<title>Set up your hotspot - OrionLink</title>
+</head>
+<body class="auth">
+<main class="card panel">
+	<div class="brand"><img src="/assets/orionlink/images/orionlink-logo.svg" alt="" width="40" height="40"><span>OrionLink</span></div>
+	<h1 style="font-size: 23px; margin-bottom: 18px">Set up your hotspot</h1>
+	<form data-api="orionlink.api.create_site_for_user" id="create">
+		<label class="field"><span>Hotspot name</span><input name="site_name" required maxlength="32" placeholder="e.g. Kariakoo Wi-Fi"><small>Customers see this as the Wi-Fi name</small></label>
+		<fieldset class="choices stack">
+			<legend>Your device</legend>
+			<label class="choice"><input type="radio" name="controller_type" value="Omada" checked><span><b>Omada</b><small>TP-Link access points</small></span></label>
+			<label class="choice"><input type="radio" name="controller_type" value="MikroTik"><span><b>MikroTik</b><small>Any router with HotSpot</small></span></label>
+			<label class="choice"><input type="radio" name="controller_type" value="RADIUS"><span><b>RADIUS</b><small>Any other brand</small></span></label>
+		</fieldset>
+		<p class="form-error" role="alert"></p>
+		<button type="submit" class="btn block">Continue</button>
+	</form>
+	<p style="margin-top: 18px; text-align: center"><button type="button" class="btn quiet small" data-logout>Log out</button></p>
+</main>
+<div class="float-actions">
+	<a href="{{ support.tel }}" class="float-btn" aria-label="Call OrionLink">{{ ui.icon("phone") }}</a>
+	<a href="{{ support.whatsapp }}" class="float-btn whatsapp" target="_blank" rel="noopener" aria-label="Message OrionLink on WhatsApp">{{ ui.whatsapp_icon() }}</a>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="{{ orionlink_asset('js/manager.js') }}"></script>
+{% endautoescape %}
+</body>
+</html>

@@ -1,0 +1,110 @@
+{% extends "orionlink/templates/manager/base.html" %}
+{% import "orionlink/templates/manager/macros.html" as ui with context %}
+{% block content %}{% autoescape true %}
+{% if steps_done < steps | length %}
+<a class="notice info" href="/onboarding">
+	{{ ui.icon("check") }}
+	<span>Setup: {{ steps_done }} of {{ steps | length }} steps done.</span>
+	<b>Continue</b>
+</a>
+{% endif %}
+
+<div class="grid k4">
+	<section class="card hero-card">
+		<p class="stat-label">Sales today</p>
+		<p class="stat">{{ ui.tzs(today) }}</p>
+		<p class="stat-note">Yesterday: {{ ui.tzs(yesterday) }}</p>
+	</section>
+	<section class="card">
+		<p class="stat-label">Sales this month</p>
+		<p class="stat">{{ ui.tzs(month) }}</p>
+		{% if month_change is not none %}
+		<p class="stat-note {{ 'good' if month_change >= 0 else 'bad' }}">{{ "%+d" % month_change }}% on the same days last month</p>
+		{% else %}
+		<p class="stat-note">No sales in the same days last month</p>
+		{% endif %}
+	</section>
+	<section class="card">
+		<p class="stat-label">Customers with time left</p>
+		<p class="stat">{{ paid_time_left }}</p>
+		<p class="stat-note" id="live">Checking your Wi-Fi…</p>
+	</section>
+	<section class="card">
+		<p class="stat-label">Ready to withdraw</p>
+		<p class="stat">{{ ui.tzs(balance.available) }}</p>
+		<p class="stat-note"><a href="/earnings">Withdraw</a></p>
+	</section>
+</div>
+
+<div class="grid wide">
+	<section class="card">
+		<div class="card-head">
+			<h2>Sales, last 30 days</h2>
+			<p class="legend"><span><i class="mobile"></i>Mobile money</span><span><i class="voucher"></i>Vouchers</span></p>
+		</div>
+		<div class="chart">
+			<div id="sales-chart"><p class="empty">Your daily sales will show here after the first one.</p></div>
+			<div id="chart-tip"></div>
+		</div>
+		<details class="data">
+			<summary>Show as a table</summary>
+			<div class="table-wrap" tabindex="0">
+				<table>
+					<thead><tr><th>Day</th><th class="right">Mobile money</th><th class="right">Vouchers</th></tr></thead>
+					<tbody>
+						{% for day in days | reverse %}
+						<tr><td>{{ frappe.utils.format_date(day.date, "d MMM") }}</td><td class="right num">{{ ui.tzs(day.mobile) }}</td><td class="right num">{{ ui.tzs(day.voucher) }}</td></tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		</details>
+		<script type="application/json" id="days-data">{{ days | tojson }}</script>
+	</section>
+
+	<div class="stack">
+		<section class="card">
+			<div class="card-head"><h2>Best sellers</h2><p>Last 30 days</p></div>
+			{% if best_packages %}
+			<ol class="rank">
+				{% for pack in best_packages %}
+				<li>
+					<div><strong>{{ pack.package_name or "Other" }}</strong><span class="num">{{ ui.tzs(pack.total) }}</span></div>
+					<div class="bar-track"><i class="bar-fill" style="width: {{ (pack.total / best_packages[0].total * 100) | round(1) }}%"></i></div>
+					<small class="muted">{{ pack.sold }} sold</small>
+				</li>
+				{% endfor %}
+			</ol>
+			{% else %}<p class="muted">Nothing sold yet.</p>{% endif %}
+		</section>
+		<section class="card">
+			<p class="stat-label">Vouchers ready to sell</p>
+			<p class="stat">{{ unused_vouchers }}</p>
+			<a class="btn quiet small" href="/vouchers">Make vouchers</a>
+		</section>
+	</div>
+</div>
+
+<section class="card panel flush">
+	<div class="card-head"><h2>Latest sales</h2><a href="/transactions">See all</a></div>
+	{% if recent %}
+	<table class="cards">
+		<thead><tr><th>Customer</th><th>Package</th><th>Time</th><th class="right">Amount</th></tr></thead>
+		<tbody>
+			{% for sale in recent %}
+			<tr>
+				<td data-label="Customer">{{ sale.phone_number or "Unknown" }}</td>
+				<td data-label="Package">{{ sale.package_name or "" }}</td>
+				<td data-label="Time" class="nowrap">{{ ui.when(sale.creation) }}</td>
+				<td data-label="Amount" class="right num">{{ ui.tzs(sale.amount) }}</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+	{% else %}<p class="empty">No sales yet.</p>{% endif %}
+</section>
+{% endautoescape %}{% endblock %}
+
+{% block scripts %}{% autoescape true %}
+<script src="{{ orionlink_asset('js/manager_dashboard.js') }}"></script>
+{% endautoescape %}{% endblock %}

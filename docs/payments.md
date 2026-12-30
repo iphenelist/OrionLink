@@ -1,8 +1,8 @@
 # Payments
 
-Module: **Bandofy**. Sidebar: top-level **Hotspot Transaction**; **Settings → Hotspot Payment Settings**.
+Module: **OrionLink**. Sidebar: top-level **Hotspot Transaction**; **Settings → Hotspot Payment Settings**.
 
-Customers pay by mobile money STK push through **Abliner** (`https://abliner.net/api/v1`). The gateway code is in `bandofy/api.py`.
+Customers pay by mobile money STK push through **Abliner** (`https://abliner.net/api/v1`). The gateway code is in `orionlink/api.py`.
 
 ## Hotspot Payment Settings (single)
 
@@ -15,7 +15,7 @@ System Manager only.
 | Default Currency | `TZS`. |
 | Base URL, Request Timeout | Default `https://abliner.net/api/v1`, 30 seconds. |
 | API Key | `tsl_live_…`, sent as the Bearer token. |
-| Webhook Secret | `whsec_…`. Signs outgoing deposit requests and checks incoming webhooks. |
+| Webhook Secret | `whsec_…`. Signs outgoing deposit requests and checks incoming webhooks. Required: without it every webhook is refused, because nothing could tell a real one from a fake. |
 | Webhook URL to Register With Gateway | Read-only. The address to paste into Abliner. |
 | Auto-Authorize On Payment | Authorize the device on Omada as soon as payment is confirmed (default on). |
 | Poll Pending Payments | The 5-minute fallback poll (default on). |
@@ -42,12 +42,22 @@ Named `HTX-#####`. One row per paid, pending or failed connection.
 
 ## Flow
 
-1. The portal calls `bandofy.api.initiate_payment` (guest). It refuses if the AP isn't registered or the site is inactive, online payment is off, or it is Sabbath time. It then creates a Pending transaction and sends the STK push (`POST /deposits`, signed with `x-abliner-signature`, an HMAC-SHA256 of `<timestamp>.<body>`).
-2. Abliner calls `bandofy.api.payment_callback` (guest) with `transaction.completed` or `transaction.failed`. The webhook is checked against `X-Webhook-Signature` and `X-Webhook-Timestamp`, and timestamps older than 5 minutes are rejected.
+1. The portal calls `orionlink.api.initiate_payment` (guest). It refuses if the AP isn't registered or the site is inactive, online payment is off, or it is Sabbath time. It then creates a Pending transaction and sends the STK push (`POST /deposits`, signed with `x-abliner-signature`, an HMAC-SHA256 of `<timestamp>.<body>`).
+2. Abliner calls `orionlink.api.payment_callback` (guest) with `transaction.completed` or `transaction.failed`. The webhook is checked against `X-Webhook-Signature` and `X-Webhook-Timestamp`, and timestamps older than 5 minutes are rejected.
 3. On Paid, the device is authorized on Omada (`authorize_mac_on_omada`), with the package's bandwidth when the site enforces it.
 4. The portal polls `get_omada_connection_status` and redirects the browser to the site's Success Redirect URL once authorized.
-5. Every 5 minutes the scheduler runs `bandofy.api.sync_pending_payments`, which asks Abliner (`GET /transactions`) about transactions still Pending, in case a webhook was missed.
+5. Every 5 minutes the scheduler runs `orionlink.api.sync_pending_payments`, which asks Abliner (`GET /transactions`) about transactions still Pending, in case a webhook was missed.
 
 Admins can also mark a stuck Pending transaction Paid or Failed from the mobile app (`mobile_api.set_transaction_status`). Marking it Paid takes the same path as a confirmed payment, so the device is authorized too.
 
 The `on_update` doc event on Hotspot Transaction pushes a `foh_payment_received` realtime alert on the Pending → Paid change (see [dashboards-and-reports.md](dashboards-and-reports.md)).
+
+## The vendor's monthly subscription
+
+One plan with everything included. Set in **Hotspot Platform Settings**: the free trial days, the monthly price, and whether unpaid sites are paused.
+
+- The vendor pays on `/subscription` with the same STK push. Each payment is a **Hotspot Subscription Payment**; when the gateway confirms it, a month is added after the days the site still has.
+- `orionlink.subscriptions.send_reminders` runs daily. It reminds the vendor by SMS, and by email if the site has an outgoing email account, 7, 3, 1 and 0 days before the end and once after it. A free trial starts at 3 days.
+- **Pause Unpaid Sites** is off by default. When on, a site stops selling after the grace days. Vouchers already sold keep working.
+
+SMS needs the NextSMS details in Hotspot Platform Settings and a sender ID registered with NextSMS.

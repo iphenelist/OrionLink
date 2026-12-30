@@ -1,0 +1,218 @@
+// Every static UI string of the captive portal, in both languages. Data
+// coming from the database (site/vendor/package names, ad copy) is shown
+// as-is and is not part of this dictionary.
+import { ref } from "vue";
+
+const MESSAGES = {
+	sw: {
+		title_suffix: "Ungana Sasa",
+		tagline_default: "Ungana na intaneti kwa sekunde chache",
+		welcome_to: "Karibu {site}",
+		tab_mobile_money: "Mobile Money",
+		tab_voucher: "Vocha",
+		step_select_package: "1. Chagua Kifurushi",
+		step_phone_number: "2. Nambari ya Simu",
+		step_voucher_code: "Nambari ya Vocha",
+		pay_and_connect_btn: "Lipa {price} & Unganisha",
+		choose_package_first: "Chagua kifurushi kwanza",
+		tagline_with_vendor: "Huduma inatolewa na {vendor}",
+		voucher_placeholder: "weka vocha hapa",
+		connect_now_btn: "Unganisha Sasa",
+		find_voucher_btn: "Tafuta Voucher Yangu",
+		pay_label: "Tunakubali malipo kupitia",
+		group_unlimited: "Bila Kikomo",
+		group_bundle: "Vifurushi vya Data",
+		empty_packages: "Hakuna vifurushi kwa sasa. Tafadhali wasiliana na msimamizi wa mtandao.",
+		no_site:
+			"Hatukuweza kutambua kifaa hiki cha mtandao. Tafadhali unganisha tena kwenye Wi-Fi na ujaribu tena.",
+		footer_powered: "Inaendeshwa na OrionLink",
+		modal_phone_placeholder: "mfano 0745 123 456",
+		modal_close_label: "Funga",
+		find_voucher_modal_title: "Tafuta Voucher Yangu",
+		find_voucher_modal_body:
+			"Angalia ujumbe wa SMS ulioupokea baada ya kulipa, au kadi yako ya voucher, kwa nambari yako ya siri. Kama huwezi kuipata, piga simu kwa msaada.",
+		find_voucher_call_btn: "Piga Simu kwa Msaada",
+		call_label: "Piga Simu kwa Msaada",
+		whatsapp_label: "Wasiliana nasi WhatsApp",
+		maintenance_title: "Mfumo wa kulipa kwa pesa upo katika matengenezo.",
+		maintenance_body: "Tumia nambari ya vocha kuunganishwa kwa sasa.",
+		maintenance_close_btn: "Nimeelewa",
+		success_title: "Umefanikiwa!",
+		success_redirect_note: "Unaelekezwa kwenye intaneti...",
+		voucher_modal_hint: "Ingiza nambari ya voucher kwa kifurushi hiki.",
+		msg_please_enter_voucher: "Tafadhali ingiza nambari yako ya voucher.",
+		msg_generic_error: "Hitilafu imetokea. Tafadhali jaribu tena.",
+		msg_network_error:
+			"Hitilafu ya mtandao. Tafadhali angalia muunganisho wako na ujaribu tena.",
+		msg_waiting_payment:
+			"Tunasubiri uthibitisho wa malipo yako... Tafadhali kamilisha kwenye simu yako.",
+		msg_rejoin_wifi: "Tayari. Zima Wi-Fi ya simu yako kisha iwashe tena ili kuunganishwa.",
+		msg_payment_confirmed_connected: "Malipo yamethibitishwa. Umeunganishwa kwenye Wi-Fi!",
+		msg_connected_default: "Umeunganishwa kwenye Wi-Fi!",
+		msg_payment_confirmed_no_redirect:
+			"Malipo yamethibitishwa, lakini hatukuweza kukuunganisha moja kwa moja. Tafadhali unganisha tena kwenye mtandao wa Wi-Fi.",
+		msg_payment_failed: "Malipo hayakukamilika. Tafadhali jaribu tena.",
+		msg_please_enter_phone: "Tafadhali ingiza nambari yako ya simu.",
+		msg_sending_request: "Inatuma ombi...",
+		msg_processing: "Inachakata...",
+		msg_stk_sent_default: "Ombi la STK limetumwa. Angalia simu yako.",
+		unit_day: "Siku",
+		unit_hour: "Saa",
+		unit_minute: "Dakika",
+		chat_title: "Chat na Msimamizi",
+		chat_subtitle: "Uliza chochote, tutakujibu hapa hapa",
+		chat_empty: "Bado hakuna ujumbe. Anza mazungumzo!",
+		chat_placeholder: "Andika ujumbe wako...",
+		chat_send: "Tuma",
+		msg_chat_send_failed: "Imeshindikana kutuma ujumbe. Tafadhali jaribu tena.",
+		free_trial_title: "Jaribu Bure - Dakika {minutes}",
+		free_trial_subtitle: "Unganisha bila malipo, mara moja kwa kila kifaa",
+		free_trial_btn: "Anza Bure",
+		free_trial_used_badge: "Imekwisha Tumika",
+		ad_badge: "Tangazo",
+		ad_connect_in: "Utaunganishwa baada ya sekunde {seconds}",
+		ad_tap_sound: "Gusa kusikia sauti",
+		ad_sound_on: "Sauti imewashwa",
+		sabbath_title: "Sabato Njema 🕊️",
+		sabbath_verse: "Ikumbuke siku ya Sabato, uitakase.",
+		sabbath_verse_ref: "Kutoka 20:8",
+		sabbath_body:
+			"Leo ni siku ya pumziko takatifu. Kuanzia Ijumaa saa 12 jioni hadi Jumamosi saa 12 jioni hatupokei malipo wala vocha. Huduma zitarejea Jumamosi saa 12 jioni.",
+		sabbath_connected:
+			"Kama tayari umeunganishwa, endelea kufurahia intaneti hadi muda wako uishe. Mungu akubariki!",
+		sabbath_verse_2:
+			"Sabato ilifanyika kwa ajili ya mwanadamu, si mwanadamu kwa ajili ya Sabato.",
+		sabbath_verse_2_ref: "Marko 2:27",
+	},
+	en: {
+		title_suffix: "Connect Now",
+		tagline_default: "Get online in seconds",
+		welcome_to: "Welcome to {site}",
+		tab_mobile_money: "Mobile Money",
+		tab_voucher: "Voucher Code",
+		step_select_package: "1. Select Package",
+		step_phone_number: "2. Mobile Phone Number",
+		step_voucher_code: "Voucher Code",
+		pay_and_connect_btn: "Pay {price} & Connect",
+		choose_package_first: "Choose a package first",
+		tagline_with_vendor: "Service provided by {vendor}",
+		voucher_placeholder: "enter voucher here",
+		connect_now_btn: "Connect Now",
+		find_voucher_btn: "Find My Voucher",
+		pay_label: "We accept payment via",
+		group_unlimited: "Unlimited",
+		group_bundle: "Data Bundles",
+		empty_packages: "No plans available right now. Please contact the network admin.",
+		no_site:
+			"We couldn't identify this network device. Please reconnect to the Wi-Fi and try again.",
+		footer_powered: "Powered by OrionLink",
+		modal_phone_placeholder: "e.g. 0745 123 456",
+		modal_close_label: "Close",
+		find_voucher_modal_title: "Find My Voucher",
+		find_voucher_modal_body:
+			"Check the SMS you received after paying, or your physical voucher card, for your code. If you can't find it, call for help.",
+		find_voucher_call_btn: "Call for Help",
+		call_label: "Call for Help",
+		whatsapp_label: "Chat with us on WhatsApp",
+		maintenance_title: "The mobile payment system is under maintenance.",
+		maintenance_body: "Use a voucher code to connect for now.",
+		maintenance_close_btn: "Got it",
+		success_title: "Success!",
+		success_redirect_note: "Redirecting you to the internet...",
+		voucher_modal_hint: "Enter the voucher code for this package.",
+		msg_please_enter_voucher: "Please enter your voucher code.",
+		msg_generic_error: "Something went wrong. Please try again.",
+		msg_network_error: "Network error. Please check your connection and try again.",
+		msg_waiting_payment:
+			"Waiting for your payment confirmation... Please complete it on your phone.",
+		msg_rejoin_wifi: "You're ready. Turn your Wi-Fi off and on again to connect.",
+		msg_payment_confirmed_connected: "Payment confirmed. You're connected to Wi-Fi!",
+		msg_connected_default: "You're connected to Wi-Fi!",
+		msg_payment_confirmed_no_redirect:
+			"Payment confirmed, but we couldn't connect you automatically. Please reconnect to the Wi-Fi network.",
+		msg_payment_failed: "Payment did not complete. Please try again.",
+		msg_please_enter_phone: "Please enter your phone number.",
+		msg_sending_request: "Sending request...",
+		msg_processing: "Processing...",
+		msg_stk_sent_default: "STK request sent. Check your phone.",
+		unit_day: "Day",
+		unit_hour: "Hour",
+		unit_minute: "Minute",
+		chat_title: "Chat with Admin",
+		chat_subtitle: "Ask us anything, we'll reply right here",
+		chat_empty: "No messages yet. Start the conversation!",
+		chat_placeholder: "Type your message...",
+		chat_send: "Send",
+		msg_chat_send_failed: "Failed to send message. Please try again.",
+		free_trial_title: "Free Trial - {minutes} Minutes",
+		free_trial_subtitle: "Connect for free, once per device",
+		free_trial_btn: "Start Free",
+		free_trial_used_badge: "Already Used",
+		ad_badge: "Ad",
+		ad_connect_in: "Connecting you in {seconds}s",
+		ad_tap_sound: "Tap for sound",
+		ad_sound_on: "Sound on",
+		sabbath_title: "Happy Sabbath 🕊️",
+		sabbath_verse: "Remember the Sabbath day, to keep it holy.",
+		sabbath_verse_ref: "Exodus 20:8",
+		sabbath_body:
+			"Today is a holy day of rest. From Friday 18:00 until Saturday 18:00 we are not accepting payments or vouchers. Service resumes Saturday at 18:00.",
+		sabbath_connected:
+			"If you are already connected, keep enjoying the internet until your time ends. God bless you!",
+		sabbath_verse_2: "The Sabbath was made for man, not man for the Sabbath.",
+		sabbath_verse_2_ref: "Mark 2:27",
+	},
+};
+
+function storedLang() {
+	try {
+		const stored = localStorage.getItem("foh_lang");
+		if (stored === "en" || stored === "sw") return stored;
+	} catch (e) {
+		// localStorage blocked (private mode) -- use the default language
+	}
+	return "sw";
+}
+
+export const lang = ref(storedLang());
+
+export function setLang(value) {
+	if (value !== "en" && value !== "sw") return;
+	lang.value = value;
+	try {
+		localStorage.setItem("foh_lang", value);
+	} catch (e) {
+		// localStorage blocked (private mode) -- the choice just isn't remembered
+	}
+}
+
+// t("free_trial_title", { minutes: 15 }) fills "{minutes}" placeholders.
+// Reads lang.value, so any template calling t() re-renders on a switch.
+export function t(key, params) {
+	let text = (MESSAGES[lang.value] && MESSAGES[lang.value][key]) || MESSAGES.sw[key] || key;
+	for (const name in params || {}) {
+		text = text.replace("{" + name + "}", params[name]);
+	}
+	return text;
+}
+
+export function formatDuration(minutes) {
+	minutes = parseInt(minutes, 10) || 0;
+	let n, unitKey;
+	if (minutes && minutes % 1440 === 0) {
+		n = minutes / 1440;
+		unitKey = "unit_day";
+	} else if (minutes && minutes % 60 === 0) {
+		n = minutes / 60;
+		unitKey = "unit_hour";
+	} else {
+		n = minutes;
+		unitKey = "unit_minute";
+	}
+
+	const label = t(unitKey);
+	// English: number first, unit after, pluralized ("6 Hours").
+	if (lang.value === "en") return n + " " + label + (n === 1 ? "" : "s");
+	// Swahili: unit first, number after, no plural form ("Saa 6").
+	return label + " " + n;
+}

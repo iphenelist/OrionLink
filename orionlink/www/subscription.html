@@ -1,0 +1,84 @@
+{% extends "orionlink/templates/manager/base.html" %}
+{% import "orionlink/templates/manager/macros.html" as ui with context %}
+{% block content %}{% autoescape true %}
+<div class="grid k2">
+	<section class="card hero-card">
+		<p class="stat-label">{{ {"Trial": "Free trial", "Active": "Active", "Expired": "Ended"}[subscription.status] }}</p>
+		<p class="stat">
+			{%- if subscription.days_left is none %}No end date
+			{%- elif subscription.days_left < 0 %}Ended {{ frappe.utils.format_date(subscription.ends_on, "d MMM yyyy") }}
+			{%- elif subscription.days_left == 0 %}Ends today
+			{%- else %}{{ subscription.days_left }} day{{ "" if subscription.days_left == 1 else "s" }} left{% endif -%}
+		</p>
+		{% if subscription.ends_on and subscription.days_left >= 0 %}<p class="stat-note">Until {{ frappe.utils.format_date(subscription.ends_on, "d MMMM yyyy") }}</p>{% endif %}
+		{% if subscription.paused %}<p class="stat-note">New sales are paused until you renew.</p>{% endif %}
+	</section>
+	<section class="card">
+		<div class="card-head"><h2>Pay for one month</h2></div>
+		{% if subscription.price %}
+		<p class="price">{{ ui.tzs(subscription.price) }}</p>
+		<p class="muted" style="margin-bottom: 16px">Everything is included. A month is added after the days you still have.</p>
+		<form data-api="orionlink.subscriptions.pay_subscription" data-stay id="pay">
+			<label class="field"><span>Mobile money number</span><input name="phone_number" type="tel" required value="{{ site.phone_number or '' }}" placeholder="0712 345 678"></label>
+			<p class="form-error" role="alert"></p>
+			<button type="submit" class="btn block">Pay {{ ui.tzs(subscription.price) }}</button>
+			<p class="muted" id="pay-status" role="status" style="margin-top: 12px"></p>
+		</form>
+		{% else %}
+		<p class="muted" style="margin-bottom: 14px">Contact us to renew your subscription.</p>
+		<a class="btn" href="{{ support.whatsapp }}" target="_blank" rel="noopener">Message us on WhatsApp</a>
+		{% endif %}
+	</section>
+</div>
+<section class="card panel flush">
+	<div class="card-head"><h2>Payments</h2></div>
+	{% if payments %}
+	<table class="cards">
+		<thead><tr><th>Date</th><th>Covers</th><th>Status</th><th class="right">Amount</th></tr></thead>
+		<tbody>
+			{% for p in payments %}
+			<tr>
+				<td data-label="Date" class="nowrap">{{ ui.when(p.creation, "d MMM yyyy, HH:mm") }}</td>
+				<td data-label="Covers">{% if p.period_to %}{{ frappe.utils.format_date(p.period_from, "d MMM") }} to {{ frappe.utils.format_date(p.period_to, "d MMM yyyy") }}{% endif %}</td>
+				<td data-label="Status"><span class="pill {{ {'Paid': 'good', 'Failed': 'bad'}.get(p.status, 'warn') }}">{{ p.status }}</span></td>
+				<td data-label="Amount" class="right num">{{ ui.tzs(p.amount) }}</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+	{% else %}<p class="empty">No payments yet.</p>{% endif %}
+</section>
+{% endautoescape %}{% endblock %}
+
+{% block scripts %}{% autoescape true %}
+<script>
+(function () {
+	const { $, call } = window.Orion;
+	const form = $("#pay");
+	if (!form) return;
+	form.addEventListener("done", async (event) => {
+		const note = $("#pay-status");
+		const button = $("[type=submit]", form);
+		note.textContent = event.detail.message;
+		setTimeout(() => (button.disabled = true)); // after the form re-enables it
+		// The gateway answers within seconds, or the 5-minute check does.
+		for (let i = 0; i < 40; i++) {
+			await new Promise((resolve) => setTimeout(resolve, 4000));
+			const status = await call("orionlink.subscriptions.get_payment_status", { payment: event.detail.payment }).catch(() => "Pending");
+			if (status === "Paid") {
+				sessionStorage.setItem("toast", "Payment received. Thank you!");
+				return location.reload();
+			}
+			if (status === "Failed") {
+				note.textContent = "";
+				$(".form-error", form).textContent = "The payment did not go through. Please try again.";
+				button.disabled = false;
+				return;
+			}
+		}
+		note.textContent = "We haven't received the payment yet. This page will show it when it arrives.";
+		button.disabled = false;
+	});
+})();
+</script>
+{% endautoescape %}{% endblock %}
