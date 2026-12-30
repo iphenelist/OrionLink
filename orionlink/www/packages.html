@@ -1,0 +1,49 @@
+{% extends "orionlink/templates/manager/base.html" %}
+{% import "orionlink/templates/manager/macros.html" as ui with context %}
+{% block content %}{% autoescape true %}
+<div class="card-head">
+	<p class="muted">Customers choose from these on your Wi-Fi page.</p>
+	<button type="button" class="btn" data-open="add-package">{{ ui.icon("plus") }}Add package</button>
+</div>
+<div class="pkg-grid">
+	{% for pack in packages %}
+	<section class="card">
+		<div class="card-head" style="margin: 0"><h2>{{ pack.name }}</h2><span class="pill">{{ pack.type }}</span></div>
+		<p class="pkg-price">{{ ui.tzs(pack.price) }}</p>
+		<p class="muted">{{ pack.duration }}</p>
+		<dl class="facts">
+			<div><dt>Download</dt><dd>{{ pack.down }}</dd></div>
+			<div><dt>Upload</dt><dd>{{ pack.up }}</dd></div>
+			{% if pack.device_limit %}<div><dt>Devices</dt><dd>{{ pack.device_limit }}</dd></div>{% endif %}
+			{% if pack.data_limit_mb %}<div><dt>Data</dt><dd>{{ pack.data_limit_mb }} MB</dd></div>{% endif %}
+		</dl>
+		{% if packages | length > 1 %}
+		<button type="button" class="btn danger small" data-call="orionlink.api.remove_package" data-args='{{ {"package_name": pack.name} | tojson }}' data-confirm="Remove {{ pack.name }} from your packages?">Remove</button>
+		{% endif %}
+	</section>
+	{% endfor %}
+</div>
+{% endautoescape %}{% endblock %}
+
+{% block dialogs %}{% autoescape true %}
+<dialog id="add-package" aria-labelledby="add-package-title">
+	<div class="dialog-head">
+		<h2 id="add-package-title">Add a package</h2>
+		<button type="button" class="icon-btn" data-close aria-label="Close">{{ ui.icon("close") }}</button>
+	</div>
+	<form data-api="orionlink.api.add_package" data-done="Package added.">
+		<label class="field"><span>Name</span><input name="package_name" required maxlength="60" placeholder="e.g. 3 Hours"></label>
+		<div class="pair">
+			<label class="field"><span>Price (TZS)</span><input name="price" type="number" inputmode="numeric" min="1" step="1" required></label>
+			<label class="field"><span>Time (minutes)</span><input name="duration_minutes" type="number" inputmode="numeric" min="1" required><small>60 is an hour, 1440 a day</small></label>
+			<label class="field"><span>Type</span><select name="package_type"><option>Unlimited</option><option>Bundle</option></select></label>
+			<label class="field"><span>Devices</span><input name="device_limit" type="number" inputmode="numeric" min="0" value="0"></label>
+			<label class="field"><span>Download (Kbps)</span><input name="bandwidth_down_kbps" type="number" inputmode="numeric" min="0" value="0"></label>
+			<label class="field"><span>Upload (Kbps)</span><input name="bandwidth_up_kbps" type="number" inputmode="numeric" min="0" value="0"></label>
+		</div>
+		<label class="field"><span>Data limit (MB)</span><input name="data_limit_mb" type="number" inputmode="numeric" min="0" value="0"><small>0 means no limit, here and above</small></label>
+		<p class="form-error" role="alert"></p>
+		<button type="submit" class="btn block">Add package</button>
+	</form>
+</dialog>
+{% endautoescape %}{% endblock %}

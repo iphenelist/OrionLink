@@ -1,0 +1,10 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12283d">
+<link rel="icon" href="/assets/orionlink/images/orionlink-logo.svg">
+<link rel="preload" href="/assets/orionlink/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ orionlink_asset('css/manager.css') }}">
+<script>
+try { document.documentElement.dataset.theme = localStorage.getItem("dashTheme") || "light"; } catch (e) { /* storage blocked */ }
+window.ORION = { csrf: {{ (csrf_token or "") | tojson }}, site: {{ (site.name if site else "") | tojson }} };
+</script>

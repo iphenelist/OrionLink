@@ -1,15 +1,15 @@
 [project]
-name = "bandofy"
+name = "orionlink"
 authors = [
     { name = "Innocent P M", email = "innocentphenelist@gmail.com"}
 ]
-description = "Frappe Omada Hotspot Management System, this is the Frappe custom app that helps hotspot vending in the tp-link Omada access points without use of microtik devices."
+description = "Paid Wi-Fi hotspots on TP-Link Omada, MikroTik and RADIUS devices: mobile money, vouchers and vendor dashboards."
 requires-python = ">=3.14"
 readme = "README.md"
 dynamic = ["version"]
 dependencies = [
     # "frappe~=16.0.0" # Installed and managed by bench.
-    "pyrad>=2.4,<3",  # RADIUS server for Ruijie sites (bandofy/radius_server.py)
+    "pyrad>=2.4,<3",  # RADIUS server for MikroTik and RADIUS sites (orionlink/radius_server.py)
 ]
 
 [build-system]

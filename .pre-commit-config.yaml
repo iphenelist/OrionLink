@@ -8,7 +8,7 @@ repos:
     rev: v6.0.0
     hooks:
       - id: trailing-whitespace
-        files: "bandofy.*"
+        files: "orionlink.*"
         exclude: ".*json$|.*txt$|.*csv|.*md|.*svg"
       - id: check-merge-conflict
       - id: check-ast
@@ -16,6 +16,14 @@ repos:
       - id: check-toml
       - id: check-yaml
       - id: debug-statements
+
+  - repo: local
+    hooks:
+      - id: no-raw-sql
+        name: "No raw SQL: use frappe.qb"
+        language: pygrep
+        entry: '\.(sql|sql_list|sql_ddl|multisql)\s*\(|^\s*(import|from)\s+(pymysql|MySQLdb|mariadb|psycopg2?)\b'
+        types: [python]
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.14.10
@@ -38,11 +46,11 @@ repos:
         # Ignore any files that might contain jinja / bundles
         exclude: |
             (?x)^(
-                bandofy/public/dist/.*|
+                orionlink/public/dist/.*|
                 .*node_modules.*|
                 .*boilerplate.*|
-                bandofy/templates/includes/.*|
-                bandofy/public/js/lib/.*
+                orionlink/templates/includes/.*|
+                orionlink/public/js/lib/.*
             )$
 
 
@@ -55,12 +63,12 @@ repos:
         # Ignore any files that might contain jinja / bundles
         exclude: |
             (?x)^(
-                bandofy/public/dist/.*|
+                orionlink/public/dist/.*|
                 cypress/.*|
                 .*node_modules.*|
                 .*boilerplate.*|
-                bandofy/templates/includes/.*|
-                bandofy/public/js/lib/.*
+                orionlink/templates/includes/.*|
+                orionlink/public/js/lib/.*
             )$
 
 ci:

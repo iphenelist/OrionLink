@@ -1,0 +1,127 @@
+{% extends "orionlink/templates/manager/base.html" %}
+{% import "orionlink/templates/manager/macros.html" as ui with context %}
+{% block content %}{% autoescape true %}
+<section class="card" style="margin-bottom: 16px">
+	<div class="card-head">
+		<h2>Which device do you have?</h2>
+		<span class="pill {{ 'good' if setup.connected else 'warn' }}">{{ "Connected" if setup.connected else "Not connected yet" }}</span>
+	</div>
+	<fieldset class="choices" id="device-type">
+		<legend class="skip-link">Device type</legend>
+		{% for value, name, note in [
+			("Omada", "Omada", "TP-Link access points"),
+			("MikroTik", "MikroTik", "Any router with HotSpot"),
+			("RADIUS", "RADIUS", "Any other brand"),
+		] %}
+		<label class="choice"><input type="radio" name="device_type" value="{{ value }}" {{ "checked" if setup.type == value }}><span><b>{{ name }}</b><small>{{ note }}</small></span></label>
+		{% endfor %}
+	</fieldset>
+</section>
+
+<section class="card" style="margin-bottom: 16px">
+	<div class="card-head"><h2>{{ "Connection details" if setup.connected else "Connect it" }}</h2></div>
+
+	{% if setup.type != "Omada" and not setup.available %}
+	<p class="muted">We have not switched on {{ setup.type }} hotspots yet. Message us and we will tell you when it is ready.</p>
+	<p style="margin-top: 14px"><a class="btn" href="{{ support.whatsapp }}" target="_blank" rel="noopener">{{ ui.whatsapp_icon() }}Message us</a></p>
+
+	{% elif setup.type == "MikroTik" %}
+	<ol class="guide">
+		<li><b>Open the router's Terminal</b><p>In WinBox or WebFig, choose New Terminal. The router needs internet and RouterOS 7.</p></li>
+		<li><b>Paste this command</b><p>It sets up the HotSpot, the login page and payments. Everyone on the router's local network will then see your OrionLink page before they get internet, including your own computer.</p>
+			<div class="actions"><button type="button" class="btn" id="get-command">{{ "Show the command again" if setup.connected else "Show my command" }}</button></div>
+			<div id="command-box" hidden>
+				<div class="command" id="command"></div>
+				<div class="actions" style="margin-top: 10px"><button type="button" class="btn quiet small" data-copy="command">Copy</button></div>
+				<p>Works for <span id="command-days">7</span> days. It holds your router's key, so don't share it.</p>
+			</div>
+		</li>
+		<li><b>Wait for the router</b><div class="waiting {{ 'good' if setup.connected }}" id="connection" role="status">{{ "Connected" if setup.connected else "Waiting for your router…" }}</div></li>
+	</ol>
+
+	{% elif setup.type == "Omada" and setup.automatic %}
+	<ol class="guide">
+		<li><b>Create your Wi-Fi network</b>
+			{% if setup.ready %}<p>Done. The Wi-Fi name is {{ site.hotspot_ssid_name }}.</p>
+			{% else %}<p>We create {{ site.site_name }} on our controller for you.</p><div class="actions"><button type="button" class="btn" id="set-up-omada">Create it</button></div>{% endif %}
+		</li>
+		{% if setup.ready %}
+		{% if setup.address %}<li><b>Point the access point at OrionLink</b><p>Open the access point's own page, go to System, then Controller Settings, and enter this as the Inform URL.</p>
+			<div class="command" id="address">{{ setup.address }}</div>
+			<div class="actions" style="margin-top: 10px"><button type="button" class="btn quiet small" data-copy="address">Copy</button></div></li>{% endif %}
+		<li><b>Enter its MAC address</b><p>It is printed on the label under the device. Connecting takes about a minute.</p>
+			<form data-api="orionlink.device_setup.connect_access_point" data-done="Access point added.">
+				<label class="field"><span>MAC address</span><input name="ap_mac" required placeholder="AA:BB:CC:DD:EE:FF" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
+				<label class="field"><span>Name</span><input name="label" maxlength="60" placeholder="e.g. Front shop"></label>
+				<p class="form-error" role="alert"></p>
+				<button type="submit" class="btn">Connect</button>
+			</form></li>
+		{% endif %}
+	</ol>
+
+	{% elif setup.type == "Omada" %}
+	{% if setup.ready %}<p class="muted">Your access points are linked to our controller. To add another, message us on WhatsApp.</p>
+	{% else %}<p class="muted">Add your access point below, then message us on WhatsApp. We link it to our controller for you.</p>{% endif %}
+	<p style="margin-top: 14px"><a class="btn" href="{{ support.whatsapp }}" target="_blank" rel="noopener">{{ ui.whatsapp_icon() }}Message us</a></p>
+
+	{% else %}
+	<ol class="guide">
+		<li><b>Enter these on the device</b><p>Look for RADIUS and "external portal" or "external login page" in its settings.</p>
+			<dl class="facts">
+				<div><dt>RADIUS server</dt><dd class="code">{{ setup.server }}</dd></div>
+				<div><dt>Ports</dt><dd class="code">{{ setup.ports }}</dd></div>
+				<div><dt>NAS identifier</dt><dd class="code">{{ setup.nas_identifier }}</dd></div>
+				<div><dt>Login page</dt><dd class="code">{{ setup.portal_url }}</dd></div>
+				<div><dt>Secret</dt><dd class="code" id="secret"><button type="button" class="btn quiet small" id="get-secret" {% if not setup.has_secret %}data-confirm="This makes a new secret for your device. Customers can't log in until you enter it on the device. Continue?"{% endif %}>{{ "Show" if setup.has_secret else "Create a new secret" }}</button></dd></div>
+			</dl>
+		</li>
+		<li><b>Tell us its login address</b><p>Where the device receives the username and password. Its manual calls this the login or submit URL.</p>
+			<form data-api="orionlink.device_setup.save_login_url" data-done="Login address saved.">
+				<label class="field"><span>Login address</span><input name="login_url" type="url" placeholder="http://192.168.1.1/login" value="{{ site.radius_login_url or '' }}"></label>
+				<p class="form-error" role="alert"></p>
+				<button type="submit" class="btn">Save</button>
+			</form></li>
+		<li><b>Connect a phone to the Wi-Fi</b><div class="waiting {{ 'good' if setup.connected }}" id="connection" role="status">{{ "Connected" if setup.connected else "Waiting for your device…" }}</div></li>
+	</ol>
+	{% endif %}
+</section>
+
+{% if setup.type == "Omada" or site.devices %}
+<section class="card panel flush">
+	<div class="card-head">
+		<h2>Access points</h2>
+		{% if not setup.automatic %}<button type="button" class="btn" data-open="add-device">{{ ui.icon("plus") }}Add</button>{% endif %}
+	</div>
+	{% for device in site.devices %}
+	<div class="device">
+		<div><b>{{ device.label or "Access point " ~ loop.index }}</b><br><span class="code muted">{{ device.ap_mac }}</span></div>
+		<span class="pill" data-status="{{ device.ap_mac }}">{{ "Checking…" if device.is_active else "Switched off" }}</span>
+		<div class="actions" style="flex: 0 0 auto; min-width: 0">
+			<button type="button" class="btn quiet small" data-call="orionlink.api.toggle_device" data-args='{{ {"ap_mac": device.ap_mac, "is_active": 0 if device.is_active else 1} | tojson }}'>{{ "Switch off" if device.is_active else "Switch on" }}</button>
+			<button type="button" class="btn danger small" data-call="orionlink.api.remove_device" data-args='{{ {"ap_mac": device.ap_mac} | tojson }}' data-confirm="Remove {{ device.label or device.ap_mac }}?">Remove</button>
+		</div>
+	</div>
+	{% else %}<p class="empty">No access points yet.</p>{% endfor %}
+</section>
+{% endif %}
+{% endautoescape %}{% endblock %}
+
+{% block dialogs %}{% autoescape true %}
+<dialog id="add-device" aria-labelledby="add-device-title">
+	<div class="dialog-head">
+		<h2 id="add-device-title">Add an access point</h2>
+		<button type="button" class="icon-btn" data-close aria-label="Close">{{ ui.icon("close") }}</button>
+	</div>
+	<form data-api="orionlink.api.add_device" data-done="Access point added.">
+		<label class="field"><span>MAC address</span><input name="ap_mac" required placeholder="AA:BB:CC:DD:EE:FF" autocapitalize="characters" autocomplete="off" spellcheck="false"><small>Printed on the label under the device</small></label>
+		<label class="field"><span>Name</span><input name="label" maxlength="60" placeholder="e.g. Front shop"></label>
+		<p class="form-error" role="alert"></p>
+		<button type="submit" class="btn block">Add</button>
+	</form>
+</dialog>
+{% endautoescape %}{% endblock %}
+
+{% block scripts %}{% autoescape true %}
+<script>window.ORION.device = {{ {"type": setup.type, "connected": setup.connected} | tojson }};</script>
+<script src="{{ orionlink_asset('js/manager_devices.js') }}"></script>
+{% endautoescape %}{% endblock %}

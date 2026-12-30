@@ -1,0 +1,197 @@
+{
+ "actions": [],
+ "creation": "2026-11-04 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "trial_section",
+  "trial_days",
+  "column_break_trial",
+  "platform_name",
+  "support_email",
+  "support_phone",
+  "subscription_section",
+  "monthly_price",
+  "column_break_monthly",
+  "pause_unpaid_sites",
+  "grace_days",
+  "sms_section",
+  "sms_enabled",
+  "sms_provider",
+  "column_break_sms",
+  "sms_api_key",
+  "sms_sender_id",
+  "package_section",
+  "default_pkg_name",
+  "default_pkg_price",
+  "column_break_pkg",
+  "default_pkg_duration",
+  "default_pkg_bandwidth_down",
+  "default_pkg_bandwidth_up"
+ ],
+ "fields": [
+  {
+   "fieldname": "trial_section",
+   "fieldtype": "Section Break",
+   "label": "Trial & Platform"
+  },
+  {
+   "default": "7",
+   "description": "Number of days new vendors get full access before needing a subscription.",
+   "fieldname": "trial_days",
+   "fieldtype": "Int",
+   "label": "Free Trial Duration (Days)"
+  },
+  {
+   "fieldname": "column_break_trial",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "OrionLink",
+   "fieldname": "platform_name",
+   "fieldtype": "Data",
+   "label": "Platform Name"
+  },
+  {
+   "fieldname": "support_email",
+   "fieldtype": "Data",
+   "label": "Support Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "support_phone",
+   "fieldtype": "Data",
+   "label": "Support Phone",
+   "options": "Phone",
+   "default": "0786540517",
+   "description": "Orion Digital number for the floating WhatsApp and call buttons on the captive portal and vendor pages."
+  },
+  {
+   "fieldname": "subscription_section",
+   "fieldtype": "Section Break",
+   "label": "Monthly Subscription"
+  },
+  {
+   "fieldname": "monthly_price",
+   "fieldtype": "Currency",
+   "label": "Monthly Price (TZS)",
+   "description": "One plan with everything included. Vendors can pay from their dashboard once this is set."
+  },
+  {
+   "fieldname": "column_break_monthly",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "pause_unpaid_sites",
+   "fieldtype": "Check",
+   "label": "Pause Unpaid Sites",
+   "default": "0",
+   "description": "Stop online payments, free trials and new vouchers on a site whose subscription ended. Vouchers already sold keep working."
+  },
+  {
+   "fieldname": "grace_days",
+   "fieldtype": "Int",
+   "label": "Grace Period (Days)",
+   "default": "3",
+   "depends_on": "pause_unpaid_sites"
+  },
+  {
+   "fieldname": "sms_section",
+   "fieldtype": "Section Break",
+   "label": "SMS Notifications (NextSMS)"
+  },
+  {
+   "default": "0",
+   "fieldname": "sms_enabled",
+   "fieldtype": "Check",
+   "label": "Enable SMS Notifications"
+  },
+  {
+   "default": "NextSMS",
+   "fieldname": "sms_provider",
+   "fieldtype": "Select",
+   "label": "SMS Provider",
+   "options": "NextSMS"
+  },
+  {
+   "fieldname": "column_break_sms",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sms_api_key",
+   "fieldtype": "Password",
+   "label": "SMS API Key"
+  },
+  {
+   "default": "ORIONLINK",
+   "fieldname": "sms_sender_id",
+   "fieldtype": "Data",
+   "label": "Sender ID (max 11 chars)"
+  },
+  {
+   "fieldname": "package_section",
+   "fieldtype": "Section Break",
+   "label": "Default Package (for new signups)"
+  },
+  {
+   "default": "1 Hour",
+   "fieldname": "default_pkg_name",
+   "fieldtype": "Data",
+   "label": "Default Package Name"
+  },
+  {
+   "default": "500",
+   "fieldname": "default_pkg_price",
+   "fieldtype": "Currency",
+   "label": "Default Package Price (TZS)"
+  },
+  {
+   "fieldname": "column_break_pkg",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "60",
+   "fieldname": "default_pkg_duration",
+   "fieldtype": "Int",
+   "label": "Default Package Duration (minutes)"
+  },
+  {
+   "default": "3072",
+   "fieldname": "default_pkg_bandwidth_down",
+   "fieldtype": "Int",
+   "label": "Default Bandwidth Down (Kbps)"
+  },
+  {
+   "default": "1024",
+   "fieldname": "default_pkg_bandwidth_up",
+   "fieldtype": "Int",
+   "label": "Default Bandwidth Up (Kbps)"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-30 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "OrionLink",
+ "name": "Hotspot Platform Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

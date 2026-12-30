@@ -1,0 +1,94 @@
+{%- import "orionlink/templates/manager/macros.html" as ui with context -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% autoescape true %}
+{% include "orionlink/templates/manager/head.html" %}
+<title>OrionLink - Sell Wi-Fi from your own hotspot</title>
+<meta name="description" content="Customers pay by mobile money and connect at once. Vouchers, packages and earnings in one place. By Orion Digital, Tanzania.">
+</head>
+<body>
+<div class="site-wrap">
+	<header class="site-nav">
+		<a class="brand" href="/orionlink"><img src="/assets/orionlink/images/orionlink-logo.svg" alt="" width="36" height="36"><span>OrionLink</span></a>
+		<a class="link" href="#features">Features</a>
+		<a class="link" href="#price">Price</a>
+		<a class="btn quiet" href="/login?redirect-to=/vendor-dashboard">Sign in</a>
+	</header>
+
+	<section class="site-hero">
+		<div>
+			<h1>Sell Wi-Fi from your own hotspot</h1>
+			<p class="lead">Customers join your Wi-Fi, pay from their phone and go online. You see every sale as it happens.</p>
+			<p class="muted">Works with {{ networks | join(", ") }}, and with vouchers you sell for cash.</p>
+		</div>
+		<div class="card panel" id="signup">
+			<h2 style="font-size: 21px; margin-bottom: 4px">Try it free for {{ trial_days }} days</h2>
+			<p class="muted" style="margin-bottom: 18px">No card needed.</p>
+			<form data-api="orionlink.api.register_manager">
+				<label class="field"><span>Your name</span><input name="full_name" required maxlength="100" autocomplete="name"></label>
+				<div class="pair">
+					<label class="field"><span>Email</span><input name="email" type="email" required autocomplete="username"></label>
+					<label class="field"><span>Phone number</span><input name="phone" type="tel" required autocomplete="tel" placeholder="0712 345 678"></label>
+				</div>
+				<label class="field"><span>Hotspot name</span><input name="site_name" required maxlength="32" placeholder="e.g. Kariakoo Wi-Fi"></label>
+				<div class="field"><span><label for="password">Password</label></span>
+					<div class="password"><input id="password" name="password" type="password" required minlength="8" autocomplete="new-password"><button type="button" data-show-password="password">Show</button></div>
+					<small>At least 8 characters. Avoid common words and your name.</small>
+				</div>
+				<p class="form-error" role="alert"></p>
+				<button type="submit" class="btn block">Create my hotspot</button>
+			</form>
+		</div>
+	</section>
+
+	<section class="site-section" id="features">
+		<h2>What you get</h2>
+		<div class="feature-list">
+			<div><h3>Mobile money</h3><p>The customer picks a package, confirms on their phone and is connected without your help.</p></div>
+			<div><h3>Vouchers</h3><p>Print codes and sell them for cash. You always know how many are left.</p></div>
+			<div><h3>Your packages, your prices</h3><p>Sell an hour, a day or a week, with a speed limit for each.</p></div>
+			<div><h3>Clear earnings</h3><p>See today, this month and what you can withdraw. Download your sales whenever you need them.</p></div>
+			<div><h3>Adverts</h3><p>Show adverts on your Wi-Fi page and see how often they were viewed.</p></div>
+			<div><h3>Talk to customers</h3><p>They can write to you from the Wi-Fi page, even before they are online.</p></div>
+		</div>
+	</section>
+
+	<section class="site-section">
+		<h2>Works with your equipment</h2>
+		<div class="grid k3">
+			<div class="card"><h3>TP-Link Omada</h3><p>Access points on an Omada controller.</p></div>
+			<div class="card"><h3>MikroTik</h3><p>Paste one command and the router sets itself up.</p></div>
+			<div class="card"><h3>RADIUS</h3><p>Any other brand with an external login page.</p></div>
+		</div>
+		<p class="muted">Not sure about yours? <a href="{{ support.whatsapp }}" target="_blank" rel="noopener">Send us a photo on WhatsApp</a>.</p>
+	</section>
+
+	<section class="site-section" id="price">
+		<h2>One plan, everything included</h2>
+		<div class="card panel price-card">
+			<div>
+				{% if price %}<p class="price">{{ ui.tzs(price) }}</p><p>per month, after {{ trial_days }} free days</p>
+				{% else %}<p class="price">{{ trial_days }} days free</p><p>Then one monthly price. <a href="{{ support.whatsapp }}" target="_blank" rel="noopener">Ask us</a> for the current one.</p>{% endif %}
+				<p style="margin-top: 20px"><a class="btn" href="#signup">Start free</a></p>
+			</div>
+			<ul class="ticks">
+				{% for line in ["Mobile money and vouchers", "All packages and devices", "Sales reports and downloads", "Adverts and customer chat", "A reminder before your month ends"] %}<li>{{ ui.icon("check") }}{{ line }}</li>{% endfor %}
+			</ul>
+		</div>
+	</section>
+
+	<footer class="site-foot">
+		<span>OrionLink by Orion Digital, Tanzania</span>
+		<a href="{{ support.tel }}">{{ support.phone }}</a>
+	</footer>
+</div>
+<div class="float-actions">
+	<a href="{{ support.tel }}" class="float-btn" aria-label="Call OrionLink">{{ ui.icon("phone") }}</a>
+	<a href="{{ support.whatsapp }}" class="float-btn whatsapp" target="_blank" rel="noopener" aria-label="Message OrionLink on WhatsApp">{{ ui.whatsapp_icon() }}</a>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="{{ orionlink_asset('js/manager.js') }}"></script>
+{% endautoescape %}
+</body>
+</html>

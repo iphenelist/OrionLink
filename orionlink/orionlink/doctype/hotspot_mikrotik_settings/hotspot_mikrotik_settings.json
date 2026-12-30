@@ -1,0 +1,89 @@
+{
+ "actions": [],
+ "creation": "2026-12-30 19:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "mikrotik_section",
+  "enabled",
+  "allow_mac_relogin",
+  "column_break_mikrotik",
+  "server_address",
+  "link_days",
+  "notes_section",
+  "notes"
+ ],
+ "fields": [
+  {
+   "description": "Yours alone: vendors never see this page. A vendor pastes one command into their router, and it connects to your RADIUS server with these settings.",
+   "fieldname": "mikrotik_section",
+   "fieldtype": "Section Break",
+   "label": "MikroTik Routers"
+  },
+  {
+   "default": "0",
+   "description": "While off, vendors can't set up a MikroTik router and MikroTik hotspots can't log anyone in.",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "default": "1",
+   "description": "Let a device back in by its MAC address while its paid time is still running, without the portal.",
+   "fieldname": "allow_mac_relogin",
+   "fieldtype": "Check",
+   "label": "Allow MAC Re-login"
+  },
+  {
+   "fieldname": "column_break_mikrotik",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "The public IP or hostname routers send logins to. Blank: the Server Address in Hotspot RADIUS Settings.",
+   "fieldname": "server_address",
+   "fieldtype": "Data",
+   "label": "Server Address"
+  },
+  {
+   "default": "7",
+   "description": "How long the setup command a vendor copies keeps working.",
+   "fieldname": "link_days",
+   "fieldtype": "Int",
+   "label": "Setup Command Lasts (Days)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "notes_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-30 19:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "OrionLink",
+ "name": "Hotspot MikroTik Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

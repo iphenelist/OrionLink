@@ -1,0 +1,57 @@
+{% extends "orionlink/templates/manager/base.html" %}
+{% import "orionlink/templates/manager/macros.html" as ui with context %}
+{% block content %}{% autoescape true %}
+<div class="grid k3">
+	<section class="card hero-card">
+		<p class="stat-label">Ready to withdraw</p>
+		<p class="stat">{{ ui.tzs(balance.available) }}</p>
+		<button type="button" class="btn quiet" style="background: rgba(255,255,255,.18); color: #fff" data-open="withdraw" {% if balance.available <= 0 %}disabled{% endif %}>Withdraw</button>
+	</section>
+	<section class="card">
+		<p class="stat-label">Paid by mobile money</p>
+		<p class="stat">{{ ui.tzs(balance.online) }}</p>
+		<p class="stat-note">{{ ui.tzs(balance.withdrawn) }} paid out{% if balance.pending %}, {{ ui.tzs(balance.pending) }} on the way{% endif %}</p>
+	</section>
+	<section class="card">
+		<p class="stat-label">Voucher sales</p>
+		<p class="stat">{{ ui.tzs(balance.vouchers) }}</p>
+		<p class="stat-note">You already hold this cash, so it can't be withdrawn</p>
+	</section>
+</div>
+<section class="card panel flush">
+	<div class="card-head"><h2>Withdrawals</h2></div>
+	{% if withdrawals %}
+	<table class="cards">
+		<thead><tr><th>Asked on</th><th>Sent to</th><th>Status</th><th>Note</th><th class="right">Amount</th></tr></thead>
+		<tbody>
+			{% for w in withdrawals %}
+			<tr>
+				<td data-label="Asked on" class="nowrap">{{ ui.when(w.requested_on, "d MMM yyyy, HH:mm") }}</td>
+				<td data-label="Sent to">{{ w.phone_number or "" }}<br><small class="muted">{{ w.network or "" }}</small></td>
+				<td data-label="Status"><span class="pill {{ {'Approved': 'good', 'Rejected': 'bad'}.get(w.status, 'warn') }}">{{ w.status }}</span></td>
+				<td {% if w.notes %}data-label="Note"{% endif %}>{{ w.notes or "" }}</td>
+				<td data-label="Amount" class="right num">{{ ui.tzs(w.amount) }}</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+	{% else %}<p class="empty">You haven't asked for a withdrawal yet.</p>{% endif %}
+</section>
+{% endautoescape %}{% endblock %}
+
+{% block dialogs %}{% autoescape true %}
+<dialog id="withdraw" aria-labelledby="withdraw-title">
+	<div class="dialog-head">
+		<h2 id="withdraw-title">Withdraw money</h2>
+		<button type="button" class="icon-btn" data-close aria-label="Close">{{ ui.icon("close") }}</button>
+	</div>
+	<p class="muted" style="margin-bottom: 16px">You can withdraw up to {{ ui.tzs(balance.available) }}. Our team checks each request before sending it.</p>
+	<form data-api="orionlink.api.request_withdrawal" data-done="Request sent.">
+		<label class="field"><span>Amount (TZS)</span><input name="amount" type="number" inputmode="numeric" min="1" max="{{ balance.available | int }}" required></label>
+		<label class="field"><span>Mobile money number</span><input name="phone_number" type="tel" required value="{{ site.phone_number or '' }}" placeholder="0712 345 678"></label>
+		<label class="field"><span>Network</span><select name="network">{% for n in networks %}<option>{{ n }}</option>{% endfor %}</select></label>
+		<p class="form-error" role="alert"></p>
+		<button type="submit" class="btn block">Send request</button>
+	</form>
+</dialog>
+{% endautoescape %}{% endblock %}

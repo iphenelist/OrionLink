@@ -1,0 +1,87 @@
+{#- Layout of every vendor page. The `site` context comes from
+    manager_pages.open_page. Frappe does not escape Jinja output by itself, so
+    every block of a vendor page must sit inside {% autoescape true %}. -#}
+{%- import "orionlink/templates/manager/macros.html" as ui with context -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% autoescape true %}
+{% include "orionlink/templates/manager/head.html" %}
+<title>{{ page_title }} - OrionLink</title>
+{% endautoescape %}
+</head>
+<body class="app">
+{% autoescape true %}
+{%- set nav = [
+	("/vendor-dashboard", "Overview", "home"),
+	("/transactions", "Sales", "sales"),
+	("/earnings", "Earnings", "money"),
+	("/vouchers", "Vouchers", "voucher"),
+	("/packages", "Packages", "package"),
+	("/devices", "Devices", "device"),
+	("/site_settings", "Settings", "settings"),
+	("/subscription", "Subscription", "calendar"),
+] %}
+<a class="skip-link" href="#content">Skip to content</a>
+<aside class="sidebar" id="sidebar">
+	<div class="brand">
+		<img src="/assets/orionlink/images/orionlink-logo.svg" alt="" width="36" height="36">
+		<span>OrionLink</span>
+		<button type="button" class="icon-btn nav-close" data-nav-toggle aria-label="Close menu">{{ ui.icon("close") }}</button>
+	</div>
+	<nav aria-label="Main">
+		{% for url, label, icon in nav %}
+		<a class="nav-item" href="{{ url }}" {% if url == page_path %}aria-current="page"{% endif %}>
+			{{ ui.icon(icon) }}<span>{{ label }}</span>
+			{% if url == "/subscription" and subscription.reminding %}<i class="nav-dot" title="Needs attention"></i>{% endif %}
+		</a>
+		{% endfor %}
+	</nav>
+	<div class="sidebar-foot">
+		<div class="avatar" aria-hidden="true">{{ (site.site_name or "O")[0] | upper }}</div>
+		<div class="who">
+			<strong>{{ site.site_name }}</strong>
+			<small>{{ frappe.session.user }}</small>
+		</div>
+		<button type="button" class="icon-btn" data-logout aria-label="Log out" title="Log out">{{ ui.icon("logout") }}</button>
+	</div>
+</aside>
+<div class="scrim" data-nav-toggle></div>
+
+<div class="main">
+	<header class="topbar">
+		<button type="button" class="icon-btn nav-open" data-nav-toggle aria-label="Open menu" aria-controls="sidebar">{{ ui.icon("menu") }}</button>
+		<h1>{{ page_title }}</h1>
+		<button type="button" class="icon-btn" data-theme-toggle aria-label="Switch between light and dark">{{ ui.icon("theme") }}</button>
+	</header>
+	<main id="content">
+		{% if subscription.reminding and page_path != "/subscription" %}
+		<a class="notice {{ 'bad' if subscription.days_left < 0 else 'warn' }}" href="/subscription">
+			{{ ui.icon("calendar") }}
+			<span>
+				{%- set what = "free trial" if not site.paid_until else "subscription" %}
+				{% if subscription.days_left < 0 %}Your {{ what }} ended on {{ frappe.utils.format_date(subscription.ends_on, "d MMM yyyy") }}.
+				{% elif subscription.days_left == 0 %}Your {{ what }} ends today.
+				{% else %}Your {{ what }} ends in {{ subscription.days_left }} day{{ "" if subscription.days_left == 1 else "s" }}.{% endif %}
+				{% if subscription.paused %}New sales are paused until it is renewed.{% endif %}
+			</span>
+			<b>Renew</b>
+		</a>
+		{% endif %}
+{% endautoescape %}
+		{% block content %}{% endblock %}
+{% autoescape true %}
+	</main>
+</div>
+
+<div class="float-actions">
+	<a href="{{ support.tel }}" class="float-btn" aria-label="Call OrionLink support">{{ ui.icon("phone") }}</a>
+	<a href="{{ support.whatsapp }}" class="float-btn whatsapp" target="_blank" rel="noopener" aria-label="Message OrionLink support on WhatsApp">{{ ui.whatsapp_icon() }}</a>
+</div>
+{% endautoescape %}
+{% block dialogs %}{% endblock %}
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="{{ orionlink_asset('js/manager.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
